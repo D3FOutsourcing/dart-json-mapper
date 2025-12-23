@@ -32,8 +32,8 @@ class ReflectableSourceWrapper {
       '''adapters: adapters, serializationOptions: serializationOptions, deserializationOptions: deserializationOptions''';
   final initMethod =
       '''Future<JsonMapper> initializeJsonMapperAsync($initSignature) => Future(() => initializeJsonMapper($initParams));
-
-JsonMapper initializeJsonMapper($initSignature) {''';
+ 
+ JsonMapper initializeJsonMapper($initSignature) {''';
 
   LibraryVisitor? _libraryVisitor;
 
@@ -52,13 +52,14 @@ JsonMapper initializeJsonMapper($initSignature) {''';
       this.inputLibrary, this.options, this.mapperPubspec, this.inputPubspec) {
     _inputLibraryPackageName = getLibraryPackageName(inputLibrary);
     _libraryVisitor = LibraryVisitor(_inputLibraryPackageName);
-    inputLibrary.visitChildren(_libraryVisitor!);
-    _inputLibraryPath = inputLibrary.identifier
-        .substring(0, inputLibrary.identifier.lastIndexOf('/') + 1);
+    inputLibrary.accept(_libraryVisitor!);
+    _inputLibraryPath = inputLibrary.uri
+        .toString()
+        .substring(0, inputLibrary.uri.toString().lastIndexOf('/') + 1);
   }
 
   String getLibraryPackageName(LibraryElement library) =>
-      'package:${library.source.uri.toString().split(':').last.split('/').first}';
+      'package:${library.firstFragment.source.uri.toString().split(':').last.split('/').first}';
 
   Iterable<String> get allowedIterables {
     return (options['iterables'] as String).split(',').map((x) => x.trim());
@@ -74,7 +75,7 @@ JsonMapper initializeJsonMapper($initSignature) {''';
   }
 
   String get _libraryName {
-    return '${inputLibrary.identifier.split('/').last.replaceAll('.dart', '').replaceAll('.', ' ').replaceAll('_', ' ')} generated adapter'
+    return '${inputLibrary.uri.toString().split('/').last.replaceAll('.dart', '').replaceAll('.', ' ').replaceAll('_', ' ')} generated adapter'
         .split(' ')
         .map((e) => capitalize(e))
         .join(' ')
@@ -83,7 +84,7 @@ JsonMapper initializeJsonMapper($initSignature) {''';
 
   String _getElementFullName(Element element) {
     final prefix = _elementImportPrefix[element];
-    return '''$prefix.${element.name}''';
+    return '''$prefix.${element.displayName}''';
   }
 
   String _renderValueDecoratorsForClassElement(InterfaceElement element) {
@@ -128,7 +129,7 @@ JsonMapper initializeJsonMapper($initSignature) {''';
     return '''
 final $_libraryAdapterId = JsonMapperAdapter(
   title: '${inputPubspec.name}',
-  url: '${inputLibrary.identifier}',${inputPubspec.homepage != null ? '\n  refUrl: \'${inputPubspec.homepage}\',' : ''}
+  url: '${inputLibrary.uri.toString()}',${inputPubspec.homepage != null ? '\n  refUrl: \'${inputPubspec.homepage}\',' : ''}
   reflectableData: ${hasReflectableOutput ? '_data' : 'null'},
   memberSymbolMap: ${hasReflectableOutput ? '_memberSymbolMap' : 'null'},
   valueDecorators: {
@@ -154,7 +155,7 @@ ${_renderEnumValues()}
 
   void _renderElementImport(
       InterfaceElement element, Map<String?, List<String>> importsMap) {
-    final elementPath = element.library.identifier;
+    final elementPath = element.library.uri.toString();
     String? importString;
     if (elementPath.startsWith(_inputLibraryPath)) {
       // local import
@@ -169,10 +170,10 @@ ${_renderEnumValues()}
     final prefix = '''x${importsMap.length}''';
     final key = importString;
     if (importsMap.containsKey(key)) {
-      importsMap[key]!.add(element.name);
+      importsMap[key]!.add(element.displayName);
       _elementImportPrefix.putIfAbsent(element, () => _importPrefix[key]);
     }
-    importsMap.putIfAbsent(key, () => [element.name]);
+    importsMap.putIfAbsent(key, () => [element.displayName]);
     _elementImportPrefix.putIfAbsent(element, () => prefix);
     _importPrefix.putIfAbsent(key, () => prefix);
   }

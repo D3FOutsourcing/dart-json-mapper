@@ -69,7 +69,6 @@ In summary, `json_serializable` is the more standard, straightforward, and widel
 * [Adapters](#complementary-adapter-libraries)
     * [How to use adapter?](#complementary-adapter-libraries)
     * [![pub package](https://img.shields.io/pub/v/dart_json_mapper_built.svg)](https://pub.dev/packages/dart_json_mapper_built) | [dart_json_mapper_built](adapters/built) | [Built Collection][16]
-    * [![pub package](https://img.shields.io/pub/v/dart_json_mapper_mobx.svg)](https://pub.dev/packages/dart_json_mapper_mobx) | [dart_json_mapper_mobx](adapters/mobx) | [MobX][7]
     * [![pub package](https://img.shields.io/pub/v/dart_json_mapper_fixnum.svg)](https://pub.dev/packages/dart_json_mapper_fixnum) | [dart_json_mapper_fixnum](adapters/fixnum) | [Fixnum][8]
     * [![pub package](https://img.shields.io/pub/v/dart_json_mapper_flutter.svg)](https://pub.dev/packages/dart_json_mapper_flutter) | [dart_json_mapper_flutter](adapters/flutter) | [Flutter][11]
 
@@ -1323,7 +1322,6 @@ JsonMapper()
 [4]: https://github.com/appvision-gmbh/json2typescript
 [5]: https://github.com/serde-rs/serde
 [6]: https://github.com/google/gson
-[7]: https://github.com/mobxjs/mobx.dart
 [8]: https://github.com/dart-lang/fixnum
 [9]: https://en.wikipedia.org/wiki/Camel_case
 [10]: https://medium.com/better-programming/string-case-styles-camel-pascal-snake-and-kebab-case-981407998841

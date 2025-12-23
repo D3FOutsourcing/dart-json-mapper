@@ -5,6 +5,6 @@ targets:
         generate_for:
           - example/**.dart
           - test/_test.dart
-      reflectable:
+      reflectable_builder:
         generate_for:
           - no/files

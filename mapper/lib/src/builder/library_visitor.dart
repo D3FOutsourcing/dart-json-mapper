@@ -1,12 +1,12 @@
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/dart/element/visitor.dart';
+import 'package:analyzer/dart/element/visitor2.dart';
 
 import '../model/annotations.dart';
 
-class LibraryVisitor extends RecursiveElementVisitor {
-  Map<num, ClassElement> visitedPublicClassElements = {};
-  Map<num, ClassElement> visitedPublicAnnotatedClassElements = {};
-  Map<num, EnumElement> visitedPublicAnnotatedEnumElements = {};
+class LibraryVisitor extends RecursiveElementVisitor2 {
+  Map<String, ClassElement> visitedPublicClassElements = {};
+  Map<String, ClassElement> visitedPublicAnnotatedClassElements = {};
+  Map<String, EnumElement> visitedPublicAnnotatedEnumElements = {};
   Map<String, LibraryElement?> visitedLibraries = {};
 
   final _annotationClassName = jsonSerializable.runtimeType.toString();
@@ -22,28 +22,42 @@ class LibraryVisitor extends RecursiveElementVisitor {
   }
 
   @override
-  void visitLibraryExportElement(LibraryExportElement element) {
-    _visitLibrary(element.exportedLibrary);
-    super.visitLibraryExportElement(element);
-  }
+  void visitLibraryElement(LibraryElement element) {
+    final identifier = element.uri.toString();
+    if (visitedLibraries.containsKey(identifier)) {
+      return;
+    }
+    visitedLibraries.putIfAbsent(identifier, () => element);
 
-  @override
-  void visitLibraryImportElement(LibraryImportElement element) {
-    _visitLibrary(element.importedLibrary);
-    super.visitLibraryImportElement(element);
+    for (var import in element.firstFragment.libraryImports) {
+      _visitLibrary(import.importedLibrary);
+    }
+    for (var export in element.firstFragment.libraryExports) {
+      _visitLibrary(export.exportedLibrary);
+    }
+
+    super.visitLibraryElement(element);
   }
 
   @override
   void visitClassElement(ClassElement element) {
     if (!element.isPrivate &&
-        !visitedPublicClassElements.containsKey(element.id)) {
-      visitedPublicClassElements.putIfAbsent(element.id, () => element);
-      if (element.metadata.isNotEmpty &&
-          element.metadata.any((meta) =>
-              meta.computeConstantValue()!.type!.getDisplayString() ==
-              _annotationClassName)) {
+        !visitedPublicClassElements.containsKey(element.displayName)) {
+      visitedPublicClassElements.putIfAbsent(
+          element.displayName, () => element);
+      if (element.metadata.annotations.any((meta) {
+        final element = meta.element;
+        if (element is ConstructorElement) {
+          return element.enclosingElement.name == 'JsonSerializable';
+        } else if (element is PropertyAccessorElement) {
+          return element.variable.type
+                  .getDisplayString(withNullability: false) ==
+              'JsonSerializable';
+        }
+        return false;
+      })) {
         visitedPublicAnnotatedClassElements.putIfAbsent(
-            element.id, () => element);
+            element.displayName, () => element);
       }
     }
     super.visitClassElement(element);
@@ -52,27 +66,32 @@ class LibraryVisitor extends RecursiveElementVisitor {
   @override
   void visitEnumElement(EnumElement element) {
     if (!element.isPrivate &&
-        !visitedPublicAnnotatedEnumElements.containsKey(element.id)) {
-      visitedPublicAnnotatedEnumElements.putIfAbsent(element.id, () => element);
-      if (element.metadata.isNotEmpty &&
-          element.metadata.any((meta) =>
-              meta.computeConstantValue()!.type!.getDisplayString() ==
-              _annotationClassName)) {
+        !visitedPublicAnnotatedEnumElements.containsKey(element.displayName)) {
+      if (element.metadata.annotations.any((meta) {
+        final element = meta.element;
+        if (element is ConstructorElement) {
+          return element.enclosingElement.name == 'JsonSerializable';
+        } else if (element is PropertyAccessorElement) {
+          return element.variable.type
+                  .getDisplayString(withNullability: false) ==
+              'JsonSerializable';
+        }
+        return false;
+      })) {
         visitedPublicAnnotatedEnumElements.putIfAbsent(
-            element.id, () => element);
+            element.displayName, () => element);
       }
     }
     super.visitEnumElement(element);
   }
 
   void _visitLibrary(LibraryElement? element) {
-    final identifier = element?.identifier;
+    final identifier = element?.uri.toString();
     if (identifier != null &&
         !visitedLibraries.containsKey(identifier) &&
         (identifier.startsWith('asset:') ||
             identifier.startsWith(packageName!))) {
-      visitedLibraries.putIfAbsent(identifier, () => element);
-      element!.visitChildren(this);
+      element?.visitChildren(this);
     }
   }
 }

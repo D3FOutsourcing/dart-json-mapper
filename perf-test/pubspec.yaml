@@ -19,6 +19,10 @@ dependencies:
   starlink:
 dev_dependencies:
   reflectable_builder:
+    git:
+      url: https://github.com/D3FOutsourcing/reflectable.dart.git
+      ref: analyzer
+      path: packages/reflectable_builder
   json_serializable:
   built_value_generator:
   lints:
@@ -33,3 +37,13 @@ dependency_overrides:
     path: ../models/starlink
   dart_json_mapper:
     path: ../mapper
+  reflectable:
+    git:
+      url: https://github.com/D3FOutsourcing/reflectable.dart.git
+      ref: analyzer
+      path: packages/reflectable
+  reflectable_builder:
+    git:
+      url: https://github.com/D3FOutsourcing/reflectable.dart.git
+      ref: analyzer
+      path: packages/reflectable_builder

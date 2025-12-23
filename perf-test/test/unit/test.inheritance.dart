@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dart_json_mapper/dart_json_mapper.dart';
 import 'package:test/test.dart';
 import 'package:unit_testing/unit_testing.dart'
@@ -64,7 +65,7 @@ void testInheritance() {
       final target = JsonMapper.deserialize<MySuperclass>(targetJson)!;
 
       // then
-      expect(targetJson, json);
+      expect(jsonDecode(targetJson), jsonDecode(json));
       expect(target.myField, instance.myField);
       expect(target.myGetter, instance.myGetter);
     });

@@ -36,8 +36,7 @@ class JsonMapper {
       throw MissingTypeForDeserializationError();
     }
     return DeserializationContext(targetOptions,
-        classMeta:
-            instance.classes[targetType]?.getMeta(targetOptions.scheme),
+        classMeta: instance.classes[targetType]?.getMeta(targetOptions.scheme),
         typeInfo: instance.typeInfoHandler.getTypeInfo(targetType));
   }
 
@@ -52,8 +51,8 @@ class JsonMapper {
   /// Converts an instance of Dart object to JSON String
   static String serialize(Object? object, [SerializationOptions? options]) {
     final context = _getSerializationContext(object, options);
-    return getJsonEncoder(context)
-        .convert(instance.serializationHandler.serializeObject(object, context));
+    return getJsonEncoder(context).convert(
+        instance.serializationHandler.serializeObject(object, context));
   }
 
   /// Converts JSON [String] Or [Object] Or [Map<String, dynamic>] to Dart object instance of type T
@@ -214,6 +213,7 @@ class JsonMapper {
 
   void _updateInternalMaps() {
     _clearCachesAndMaps();
+    _updateMapsFromAdapters();
     _populateMapsFromReflection();
     _updateMapsFromAdapters();
   }

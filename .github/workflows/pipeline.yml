@@ -41,7 +41,7 @@ jobs:
 
     strategy:
       matrix:
-        adapter: ["flutter", "built", "fixnum", "mobx"]
+        adapter: ["flutter", "built", "fixnum"]
 
     steps:
       - uses: actions/checkout@main
